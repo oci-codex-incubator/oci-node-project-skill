@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+.env
+run/.env
+.oci/
+*.pem
+*.key
+*.dmg
+*.exe

@@ -1,0 +1,7 @@
+{
+  "name": "@__PROJECT_SLUG__/api",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "tsc -p tsconfig.json", "check": "tsc --noEmit -p tsconfig.json", "start": "node dist/server.js", "test": "node --test" },
+  "dependencies": { "fastify": "^5.0.0" }
+}

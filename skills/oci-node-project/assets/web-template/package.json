@@ -1,0 +1,10 @@
+{
+  "name": "__PROJECT_SLUG__",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24 <25" },
+  "workspaces": ["packages/*"],
+  "scripts": { "build": "npm run build --workspaces", "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"", "check": "npm run check --workspaces", "test": "npm run test --workspaces", "start": "npm run start --workspace @__PROJECT_SLUG__/api" },
+  "devDependencies": { "typescript": "^5.0.0" }
+}

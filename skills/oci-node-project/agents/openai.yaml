@@ -1,0 +1,4 @@
+interface:
+  display_name: OCI Node.js Project
+  short_description: Create standardized OCI TypeScript and Node.js projects
+  default_prompt: Create or standardize an OCI-backed Node.js project and select the appropriate project format.

@@ -1,0 +1,7 @@
+standard_version: 1
+format: __FORMAT__
+node: ">=24 <25"
+typescript: "^5"
+oci_services: []
+deployment: local
+exceptions: []

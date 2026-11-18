@@ -41,13 +41,13 @@ node: ">=24 <25"
 typescript: "^5"
 oci_services:
   - object-storage
-deployment: local # local | container | function | oci-devops
+deployment: local # local | container
 exceptions: []
 ```
 
 - `README.md` states the purpose, prerequisites, setup, check/test commands, and one useful first operation. It is intentionally terse and links to `run/README.md` for the operational guide.
-- `run/` is the entry point for developer and operator commands. It contains a commented, sourceable `.env.example`, idempotent `local.sh`, and README covering all supported options. A copied `run/.env` is local-only and ignored.
-- A project with `deployment: container` also has `Dockerfile`, `.dockerignore`, `run/container.env.example`, `run/build-container.sh`, and `run/deploy-oci-container-lb.sh`. It deploys only into named, pre-existing OCI networking and Load Balancer resources unless the project explicitly documents a different ownership model.
+- `run/` is the entry point for developer and operator commands. It contains a commented, sourceable `.env.example`, idempotent `local.sh`, and README covering all supported options. Scripts share one ignored `run/.env` and accept `RUN_ENV_FILE` as an override. The example uses Required, Local, and Container sections; mark variables REQUIRED, OPTIONAL, or DEFAULT for the operation using them.
+- A project with `deployment: container` also has `Dockerfile`, `.dockerignore`, `run/build-push-image.sh`, and `run/deploy-container-instance.sh`. It deploys into named, pre-existing OCI networking resources. Load Balancer use and backend ownership are explicit and optional.
 - `docs/architecture.md` identifies boundaries, OCI interactions, data sensitivity, and error/observability strategy. `docs/requirements.md` lists OCI resources, least-privilege IAM needs, environment-variable names, and deployment prerequisites—never secret values.
 - `AGENTS.md` supplies only project-local working context: package map, safe development commands, verification commands, and constraints.
 - Ignore local `.env` files, OCI config directories, private keys, coverage, caches, dependencies, and format-specific artifacts (`dist/`, frontend `build/`, Electron packages).
@@ -55,3 +55,7 @@ exceptions: []
 ## Completion rule
 
 A repository is structurally complete only when contract paths exist, its manifest matches its implementation format, its format entrypoint exists, its check/test/build commands pass, and `scripts/check-project.mjs` passes. This is a baseline—not evidence that IAM, live OCI integrations, or production deployment are correct. Starter assets intentionally omit `package-lock.json`; generate it after replacing placeholders with `npm install`.
+
+## Deployment support
+
+`local` and `container` are the maintained workflows. The checker also recognizes legacy `function` and `oci-devops` values for compatibility; these have no starter or verified deployment workflow here. Existing users must document their own implementation and verification. Do not select them for a new generated project without an explicit extension to this standard.

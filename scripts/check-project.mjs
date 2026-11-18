@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /** Check the OCI Node.js Project Standard completion contract without dependencies. */
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const commonPaths = [
@@ -35,14 +35,21 @@ function check(root) {
   if (!['local', 'container', 'function', 'oci-devops'].includes(deployment)) errors.push('.oci-project.yml deployment must be local, container, function, or oci-devops');
   if (!manifest.includes('exceptions:')) errors.push('.oci-project.yml must declare exceptions');
   if (deployment === 'container') {
-    for (const path of ['Dockerfile', '.dockerignore', 'run/container.env.example', 'run/build-container.sh', 'run/deploy-oci-container-lb.sh']) {
+    if (existsSync(resolve(root, 'run/container.env.example'))) errors.push('container deployments must use only run/.env.example for configuration');
+    for (const path of ['run/build-push-image.sh', 'run/deploy-container-instance.sh']) {
+      if (existsSync(resolve(root, path))) {
+        const script = readFileSync(resolve(root, path), 'utf8');
+        if (!script.includes('RUN_ENV_FILE') || !script.includes('.env')) errors.push(`${path} must load run/.env and support RUN_ENV_FILE`);
+      }
+    }
+    for (const path of ['Dockerfile', '.dockerignore', 'run/build-push-image.sh', 'run/deploy-container-instance.sh']) {
       if (!existsSync(resolve(root, path))) errors.push(`container deployments need ${path}`);
     }
   }
   const envPath = resolve(root, 'run/.env.example');
   if (existsSync(envPath)) {
     const env = readFileSync(envPath, 'utf8');
-    for (const section of ['Required', 'Optional local', 'Optional container', 'Generic']) if (!env.includes(`# ${section}`)) errors.push(`run/.env.example must document a '${section}' section`);
+    for (const section of ['Required', 'Local', 'Container']) if (!env.includes(`# ${section}`)) errors.push(`run/.env.example must document a '${section}' section`);
   }
   const runnerPath = resolve(root, 'run/local.sh');
   if (existsSync(runnerPath)) {
@@ -59,7 +66,7 @@ function check(root) {
   }
   if (!existsSync(resolve(root, 'tsconfig.json'))) errors.push('missing required path: tsconfig.json');
   if (!existsSync(resolve(root, 'package-lock.json'))) errors.push('missing required path: package-lock.json');
-  const formatPaths = { cli: ['src/cli.ts'], service: ['src/server.ts'], web: ['packages/api/src/server.ts', 'packages/web/src/main.tsx'], electron: ['src/main/main.ts', 'src/preload/preload.ts', 'src/renderer/index.html'] };
+  const formatPaths = { cli: ['src/cli.ts'], service: ['src/server.ts'], web: ['packages/api/src/server.ts', 'packages/web/src/main.tsx'], electron: ['src/main/main.ts', 'src/preload/preload.cts', 'src/renderer/index.html'] };
   for (const path of formatPaths[format]) if (!existsSync(resolve(root, path))) errors.push(`${format} projects need ${path}`);
   return errors;
 }

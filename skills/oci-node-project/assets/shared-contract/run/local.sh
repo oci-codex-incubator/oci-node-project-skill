@@ -1,11 +1,17 @@
 #!/usr/bin/env sh
 set -eu
 
-PROJECT_ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-RUN_ENV_FILE=${RUN_ENV_FILE:-"$PROJECT_ROOT/run/.env"}
-PROJECT_RUN_COMMAND=${PROJECT_RUN_COMMAND:-"npm run start"}
+script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+root_dir=$(CDPATH= cd -- "$script_dir/.." && pwd)
+env_file=${RUN_ENV_FILE:-"$script_dir/.env"}
 
-if [ -f "$RUN_ENV_FILE" ]; then set -a; . "$RUN_ENV_FILE"; set +a; fi
-if [ -z "$PROJECT_RUN_COMMAND" ]; then echo 'Set PROJECT_RUN_COMMAND.' >&2; exit 1; fi
-cd "$PROJECT_ROOT"
+fail() { printf '%s\n' "Configuration error: $*" >&2; exit 2; }
+[ -f "$env_file" ] || fail "missing $env_file; copy run/.env.example to run/.env and configure it"
+# shellcheck disable=SC1090
+. "$env_file"
+[ -n "${PROJECT_RUN_COMMAND:-}" ] || fail "PROJECT_RUN_COMMAND must be set in $env_file"
+case "$PROJECT_RUN_COMMAND" in *'__PROJECT_'*|*'<'*'>'*) fail "replace placeholder values in $env_file" ;; esac
+command -v npm >/dev/null 2>&1 || fail "npm is required; install it before running this project"
+
+cd "$root_dir"
 exec sh -c "$PROJECT_RUN_COMMAND"

@@ -9,14 +9,14 @@ The standard supports four deliberate shapes:
 - **Web** — a browser product with separately organized API and frontend packages.
 - **Electron** — a security-conscious desktop application with distinct main, preload, and renderer boundaries.
 
-All projects use current LTS Node.js, TypeScript, ESM, npm lockfiles, environment-based OCI configuration, Node’s test runner, durable operating notes, and a small completion-contract checker. A repository declares its selected shape in `.oci-project.yml` and offers `check`, `test`, `build`, and `clean` commands.
+The starters target Node 24 LTS and use TypeScript, ESM, npm lockfiles, environment-based OCI configuration, Node’s test runner, durable operating notes, and a small completion-contract checker. A repository declares its selected shape in `.oci-project.yml` and offers `check`, `test`, `build`, and `clean` commands.
 
 ## Install the skill in Codex
 
 You need Git and the Codex desktop app. In Terminal, run:
 
 ```bash
-git clone https://github.com/oci-codex-powerusers/oci-node-project-skill.git
+git clone https://github.com/oci-codex-incubator/oci-node-project-skill.git
 cd oci-node-project-skill
 mkdir -p ~/.codex/skills
 ln -s "$PWD/skills/oci-node-project" ~/.codex/skills/oci-node-project
@@ -42,7 +42,7 @@ cd my-oci-node-project
 git init
 ```
 
-Ask Codex for the project you want. State the purpose, users, OCI services, authentication model, and whether it should run locally only or deploy to OCI Container Instances behind an existing Load Balancer. For example:
+Ask Codex for the project you want. State the purpose, users, OCI services, authentication model, and whether it should run locally only or deploy to OCI Container Instances with optional use of an existing Load Balancer. For example:
 
 > Create an OCI Node.js project for a team that inventories Object Storage buckets. Use the CLI format, local config-file authentication for development, instance principals in OCI, and local-only deployment. Apply the `oci-node-project` skill and explain the IAM permissions it needs.
 
@@ -83,3 +83,19 @@ node scripts/check-project.mjs .
 - `scripts/check-project.mjs` — a dependency-free completion-contract checker.
 
 Templates contain `__PROJECT_SLUG__` and `__PROJECT_NAME__` placeholders. Replace them when creating a project; do not use them as literal names.
+
+## Maintaining this skill
+
+Run `node scripts/verify-templates.mjs` to materialize every starter in a temporary directory, replace placeholders (including package paths), generate a lockfile, install from that lockfile, and run checks, tests, builds, cleanup where applicable, and the structural checker. Select one format with `--format NAME` (cli, service, web, electron). Requires Node 24 and npm and package-registry access; it needs no OCI credentials and changes no cloud resources. CI runs each format independently. Generated test projects are removed afterward.
+
+Run `node --test tests/*.test.mjs` for checker regressions.
+
+See the [organization contribution guide](https://github.com/oci-codex-incubator/.github/blob/main/CONTRIBUTING.md), [licensing guidance](https://github.com/oci-codex-incubator/.github/blob/main/docs/licensing.md), and [project catalog and roadmap](https://github.com/oci-codex-incubator/.github/blob/main/docs/projects.md). To generate an independent example later, use the [reference-application prompts](https://github.com/oci-codex-incubator/.github/blob/main/docs/reference-app-prompts.md).
+
+## Migrating earlier generated projects
+
+The shared operations contract now uses one `run/.env` with Required, Local, and Container sections. Container scripts are named `run/build-push-image.sh` and `run/deploy-container-instance.sh`; earlier Node projects used `build-container.sh`, `deploy-oci-container-lb.sh`, and a separate container example. Move their settings into the shared example and ignored local file, update callers and docs, then verify build/deploy behavior before removing old entrypoints. Do not silently rename an existing application's public commands.
+
+The Electron starter uses `src/preload/preload.cts`, compiled to `dist/preload/preload.cjs`, for its sandboxed preload. When adopting this change, update tsconfig includes and the BrowserWindow preload path together. Review existing IPC authorization before changing it.
+
+Node 24 is this repository's tested LTS baseline, not a claim about the newest Node release. See the [official Node release table](https://nodejs.org/en/about/previous-releases) when proposing a runtime update.

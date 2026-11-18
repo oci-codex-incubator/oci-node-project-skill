@@ -27,3 +27,7 @@ node scripts/check-project.mjs .
 ## Container deployment
 
 This starter is local-only. If OCI Container Instances with optional use of an existing OCI Load Balancer are required, add the container artifacts from the project standard and document the image, pre-existing network and Load Balancer inputs, health endpoint, rollout, and rollback here.
+
+## When configuration changes
+
+Ask Codex to apply the project skill's environment-sync workflow after code or requirements add, change, or remove inputs. Keep the example limited to actual inputs; preserve local values and retain proven-defunct values as inactive comments marked DEFUNCT only in the local file. Document the application's read-only configuration-check command here as its settings are implemented, and invoke it before the applicable local/build/deploy operation. Report unresolved indirect consumers rather than deleting them. These starter scripts validate their launch command; generated applications must expand validation for their actual inputs and conditions.

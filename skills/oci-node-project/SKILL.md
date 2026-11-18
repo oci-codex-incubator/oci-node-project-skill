@@ -1,6 +1,6 @@
 ---
 name: oci-node-project
-description: Create or standardize a TypeScript/Node.js project that uses Oracle Cloud Infrastructure, choosing a CLI, service, web application, or Electron desktop format.
+description: Create or standardize OCI TypeScript/Node.js projects (CLI, service, web, or Electron), and synchronize their environment configuration with application code and operational requirements.
 metadata:
   short-description: Create standardized OCI Node.js projects
 ---
@@ -8,6 +8,10 @@ metadata:
 # OCI Node.js Project
 
 Create a readable, reviewable OCI Node.js repository. Use this skill for an OCI-backed Node.js or TypeScript project, including a browser or Electron application. Direct calls to OCI HTTPS endpoints, including Object Storage PAR URLs, count as OCI use even when no OCI SDK is present. Do not use it for a standalone script or a project unrelated to OCI.
+
+## Environment maintenance
+
+For a request to sync or audit an existing application's environment configuration, read [the environment workflow](references/environment-configuration.md), inspect code and operational requirements, and update the example, selected ignored local file, and operation-specific validators. Preserve active values; remove proven-defunct inputs from the example while retaining their values as inactive, clearly marked comments locally. Keep uncertain inputs until indirect consumers are resolved. Do not print local values. Retain established format and deployment choices; a configuration-only request does not need a new project questionnaire.
 
 ## Start with the smallest decision set
 
@@ -42,6 +46,8 @@ For a container choice, read [the container deployment guide](references/contain
 
 Record the format, Node and TypeScript versions, OCI services, and documentation requirements in `.oci-project.yml`. Keep `AGENTS.md` concise and project-specific: architecture, safe commands, verification commands, and constraints—not a duplicate of the README.
 
+Read [the environment workflow](references/environment-configuration.md) when creating configuration or changing code that adds, removes, or changes an input. Keep `run/.env.example`, the selected local file when available, and validation synchronized with actual consumers. Integrate read-only validation into local, image build/push, and deployment entrypoints for the operation they perform; a structural check does not establish valid configuration.
+
 ## Complete and verify
 
 Before declaring the project complete:
@@ -49,6 +55,7 @@ Before declaring the project complete:
 1. Run `npm run check`, `npm test`, `npm run build`, and `npm run clean` when the project has reproducible build output.
 2. Run `node scripts/check-project.mjs .` (or the organization-provided copy) from the project root.
 3. Confirm the README has a terse local quick start and links to `run/README.md`; confirm that `run/README.md` explains every supported run/build/deployment option while `docs/` explains durable decisions and operational requirements.
-4. Check that no credentials, OCI configuration files, Electron artifacts, frontend build output, or generated files will be committed.
+4. Verify environment sync, operation-specific validation, and preservation of local values under the [environment workflow](references/environment-configuration.md); report any unavailable local configuration separately.
+5. Check that no credentials, OCI configuration files, Electron artifacts, frontend build output, or generated files will be committed.
 
 If standardizing an existing repository, preserve its working public interfaces unless the user explicitly requests a breaking change. Explain every contract exception in the manifest’s `exceptions` list and in `docs/architecture.md`.

@@ -99,3 +99,11 @@ The shared operations contract now uses one `run/.env` with Required, Local, and
 The Electron starter uses `src/preload/preload.cts`, compiled to `dist/preload/preload.cjs`, for its sandboxed preload. When adopting this change, update tsconfig includes and the BrowserWindow preload path together. Review existing IPC authorization before changing it.
 
 Node 24 is this repository's tested LTS baseline, not a claim about the newest Node release. See the [official Node release table](https://nodejs.org/en/about/previous-releases) when proposing a runtime update.
+
+## Keep environment settings in sync
+
+Ask Codex to apply `oci-node-project` after code or requirements change configuration:
+
+> Scan the application, config loaders, run scripts, and container definitions for environment inputs. Sync run/.env.example and the selected ignored local env file with actual required, optional, conditional, and defaulted settings. Keep them concise and preserve my values. Remove proven-unused variables from the example, but preserve their local values as inactive comments marked DEFUNCT. Keep uncertain indirect consumers for review. Update and test read-only validation for local running, image build/push, and deployment before those operations; report names and results without displaying values.
+
+This is a source-review workflow performed by Codex, not a claim that the structural checker can infer every environment requirement. See the [environment workflow](skills/oci-node-project/references/environment-configuration.md). Existing applications receive project-specific validators or reuse their existing configuration loader; normal run/build/deploy commands validate without rewriting env files.
